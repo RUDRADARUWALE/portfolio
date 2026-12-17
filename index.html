@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en" class="locked">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rudresh Daruwale — Portfolio</title>
+<meta name="claude:search" content="A personal portfolio website for a product and data analyst. It opens on a sheet of ivory silk that bends under the cursor and tears apart when dragged to the bottom, revealing a spatial-computing style interface of floating frosted-glass windows over a mountain scene. The background behaves like a pond, rippling wherever the cursor moves. Sections cover experience, projects, leadership, skills, achievements and contact.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f4f7fb;--soft:rgba(236,243,250,.72);--mute:rgba(236,243,250,.5);--glass:rgba(22,28,38,.42);--glass2:rgba(255,255,255,.07);--line:rgba(255,255,255,.16);--ice:#8fd3ff;--snow:#ffffff;--rx:0deg;--ry:0deg}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:40px}
+html.locked{overflow:hidden}
+body{margin:0;background:#0d1420 url(env.jpg) center/cover fixed;color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:700;letter-spacing:-.02em}
+@media (pointer:fine){html.cc,html.cc *{cursor:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ SILK INTRO ============ -->
+<style>
+#silk{position:fixed;inset:0;width:100vw;height:100vh;z-index:60;touch-action:none;transition:opacity .9s ease;display:block}
+#skip{position:fixed;right:20px;bottom:20px;z-index:61;font:600 14px Manrope,sans-serif;color:#4a3529;background:rgba(255,250,243,.7);border:1px solid rgba(74,53,41,.2);border-radius:99px;padding:10px 18px;backdrop-filter:blur(8px);transition:opacity .5s}
+#skip:hover{background:#fff}
+#skip:focus-visible{outline:2px solid #4a3529;outline-offset:3px}
+.gone{opacity:0;pointer-events:none}
+#silkfb{position:fixed;inset:0;z-index:60;display:none;cursor:pointer}
+#silkfb div{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(120deg,#f4eadd,#e6d2bd 40%,#f8f0e7 60%,#dcc4ab);transition:transform 1.2s cubic-bezier(.7,0,.2,1)}
+#silkfb .l{left:0}#silkfb .r{right:0}
+#silkfb.torn .l{transform:translateX(-105%) rotate(-6deg)}#silkfb.torn .r{transform:translateX(105%) rotate(6deg)}
+#silkfb p{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#3b2a22;font:italic 500 clamp(40px,10vw,120px)/1 "Cormorant Garamond",serif;margin:0;z-index:2;transition:opacity .4s}
+#silkfb.torn p{opacity:0}
+</style>
+<canvas id="silk" aria-hidden="true"></canvas>
+<div id="silkfb" aria-hidden="true"><div class="l"></div><div class="r"></div><p>Hi, myself Rudresh</p></div>
+<button id="skip" type="button">Skip intro</button>
+
+<!-- ============ POND + CURSOR ============ -->
+<style>
+#pond{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:block}
+#dot,#ring{position:fixed;left:0;top:0;z-index:100;pointer-events:none;border-radius:50%;translate:-50% -50%}
+#dot{width:7px;height:7px;background:#fff;box-shadow:0 0 12px rgba(143,211,255,.9)}
+#ring{width:38px;height:38px;border:1.5px solid rgba(255,255,255,.7);display:grid;place-items:center;font:700 10px Manrope,sans-serif;color:#3b2a22;transition:width .3s,height .3s,background .3s,border-color .3s}
+#ring.hov{width:64px;height:64px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.9)}
+#ring.silk{width:70px;height:70px;border-color:rgba(59,42,34,.55);background:rgba(255,250,243,.25)}
+#ring.grab{width:46px;height:46px;background:rgba(59,42,34,.12)}
+.nocur #dot,.nocur #ring{display:none}
+</style>
+<canvas id="pond" aria-hidden="true"></canvas>
+<div id="dot"></div><div id="ring"><span id="rl"></span></div>
+
+<!-- ============ ORNAMENT NAV ============ -->
+<style>
+#nav{position:fixed;left:18px;top:50%;translate:0 -50%;z-index:20;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:40px;background:rgba(30,36,48,.45);border:1px solid var(--line);backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%);box-shadow:0 20px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15);opacity:0;transition:opacity 1s .8s}
+.open #nav{opacity:1}
+#nav a{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--soft);transition:background .25s,color .25s}
+#nav a:hover,#nav a.on{background:rgba(255,255,255,.16);color:#fff}
+#nav a:focus-visible{outline:2px solid var(--ice)}
+#nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav span{position:absolute;left:58px;white-space:nowrap;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;background:rgba(30,36,48,.7);backdrop-filter:blur(20px);border:1px solid var(--line);opacity:0;translate:-6px 0;transition:.2s;pointer-events:none}
+#nav a:hover span{opacity:1;translate:0 0}
+@media(max-width:900px){#nav{left:50%;top:auto;bottom:14px;translate:-50% 0;flex-direction:row}#nav a{width:42px;height:42px}#nav span{display:none}}
+</style>
+<nav id="nav" aria-label="Sections">
+<a href="#home" data-s="home"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+<a href="#work" data-s="work"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>Experience</span></a>
+<a href="#projects" data-s="projects"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>Projects</span></a>
+<a href="#lead" data-s="lead"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Leadership</span></a>
+<a href="#skills" data-s="skills"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg><span>Skills</span></a>
+<a href="#edu" data-s="edu"><svg viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6"/></svg><span>Education</span></a>
+<a href="#contact" data-s="contact"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Contact</span></a>
+</nav>
+
+<!-- ============ SHARED WINDOW STYLES ============ -->
+<style>
+main{position:relative;z-index:2}
+section{perspective:1600px;padding:clamp(70px,10vh,120px) clamp(16px,4vw,40px);max-width:1240px;margin:0 auto}
+.win{position:relative;border-radius:34px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(34px) saturate(170%);-webkit-backdrop-filter:blur(34px) saturate(170%);box-shadow:0 40px 90px -20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.03);transform:rotateX(var(--rx)) rotateY(var(--ry));padding:clamp(22px,3.4vw,44px);overflow:hidden}
+.win::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(520px circle at var(--mx,50%) var(--my,-20%),rgba(255,255,255,.13),transparent 60%);pointer-events:none;transition:opacity .4s}
+.win>*{position:relative}
+.grab{display:block;width:90px;height:6px;border-radius:9px;background:rgba(255,255,255,.35);margin:14px auto 0;transform:rotateX(var(--rx)) rotateY(var(--ry))}
+.rv{opacity:0;translate:0 50px -260px;filter:blur(14px);transition:opacity 1.1s cubic-bezier(.2,.8,.2,1),translate 1.2s cubic-bezier(.2,.8,.2,1),filter 1s}
+.rv.in{opacity:1;translate:0 0 0;filter:none}
+.d1{transition-delay:.12s}.d2{transition-delay:.24s}.d3{transition-delay:.36s}
+.lbl{color:var(--ice);font-weight:700;font-size:14px;margin:0 0 10px}
+h2{font-size:clamp(32px,4.6vw,52px)}
+.sub{color:var(--soft);max-width:62ch;margin:14px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding:0;list-style:none}
+.chips li{font-size:13px;font-weight:600;padding:7px 14px;border-radius:99px;background:var(--glass2);border:1px solid var(--line);color:var(--soft)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:99px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid var(--line);background:rgba(255,255,255,.1);color:#fff;transition:background .25s,transform .25s}
+.btn:hover{background:rgba(255,255,255,.2);transform:translateY(-2px)}
+.btn.pri{background:#fff;color:#0f1722;border-color:#fff}
+.btn.pri:hover{background:#e7f5ff}
+.btn:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+ul.pts{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+ul.pts li{padding-left:22px;position:relative;color:var(--soft)}
+ul.pts li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--ice);box-shadow:0 0 10px var(--ice)}
+ul.pts b{color:#fff;font-weight:700}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+@media(min-width:901px){section{padding-left:max(110px,calc((100vw - 1240px)/2 + 40px));max-width:none;padding-right:max(40px,calc((100vw - 1240px)/2 + 40px))}}
+</style>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<style>
+#home{min-height:100vh;display:grid;align-content:center;padding-top:60px}
+.hero{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr);gap:clamp(24px,4vw,56px);align-items:center}
+.pic{position:relative;margin:0;border-radius:26px;overflow:hidden;aspect-ratio:4/5;box-shadow:0 30px 60px rgba(0,0,0,.45);transform:translateZ(40px)}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;scale:1.04;transition:scale 1.2s}
+.pic:hover img{scale:1.08}
+.eye{font-size:15px;font-weight:600;color:var(--ice);margin:0 0 10px}
+h1{font-size:clamp(44px,7vw,92px);line-height:.98;letter-spacing:-.035em}
+h1 em{font:italic 500 1em "Cormorant Garamond",serif;letter-spacing:-.01em}
+.role{font-size:clamp(17px,1.6vw,20px);color:var(--soft);margin:20px 0 0;max-width:50ch}
+.role b{color:#fff;font-weight:600}
+.seek{font-size:14px;color:var(--mute);margin:22px 0 0}
+.seek+.chips{margin-top:10px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.hw{border-radius:26px;padding:22px;background:rgba(22,28,38,.38);border:1px solid var(--line);backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);transform:rotateX(var(--rx)) rotateY(var(--ry)) translateZ(30px)}
+.hw svg{width:30px;height:30px;stroke:var(--ice);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hw h3{font-size:19px;margin:12px 0 6px}
+.hw p{margin:0;color:var(--soft);font-size:15px}
+.hw a{color:#fff;font-weight:600;text-decoration-color:rgba(143,211,255,.6);text-underline-offset:3px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.pic{max-width:360px}.how{grid-template-columns:1fr}}
+</style>
+<section id="home" aria-label="Introduction">
+<div class="win rv">
+<div class="hero">
+<figure class="pic"><img src="me.jpg" alt="Rudresh Daruwale"></figure>
+<div>
+<p class="eye">IIT Guwahati graduate · Class of 2026</p>
+<h1>Rudresh <em>Daruwale</em></h1>
+<p class="role">I work where <b>business, technology and users</b> meet. I start by understanding what is actually broken, dig through whatever data exists, and turn what I find into something a team can act on: a product, a process or a plan.</p>
+<p class="seek">Roles I'm exploring</p>
+<ul class="chips"><li>Product management</li><li>Business strategy</li><li>Business analytics</li><li>Program management</li><li>Operations &amp; process optimisation</li><li>AI-driven business solutions</li><li>Customer experience &amp; growth</li></ul>
+<div class="cta"><a class="btn pri" href="#projects">See my work</a><a class="btn" href="#contact">Get in touch</a></div>
+</div>
+</div>
+</div>
+<div class="grab rv d1"></div>
+<div class="how">
+<div class="hw rv d1"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><h3>I find the real problem</h3><p>Billing errors that slip past manual audits. Street-food vendors invisible online. Plant reports built by hand. See <a href="#projects">projects</a>.</p></div>
+<div class="hw rv d2"><svg viewBox="0 0 24 24"><path d="M4 17 10 11l4 4 6-8"/><path d="M15 7h5v5"/></svg><h3>I turn it into a solution</h3><p>Business rules, product concepts, automated pipelines and dashboards built around the decision someone needs to make. See <a href="#work">experience</a>.</p></div>
+<div class="hw rv d3"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2.5 1.2-4.5 3.5-4.5S22 17.5 22 20"/></svg><h3>I lead people to deliver it</h3><p>A sales team spread across Northeast India, a festival run at scale, artists and sponsors handled end to end. See <a href="#lead">leadership</a>.</p></div>
+</div>
+</section>
+
+<!-- ============ EXPERIENCE ============ -->
+<style>
+.exp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:6px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--soft);font-size:14px;margin-top:12px}
+.meta b{color:#fff}
+.lede{font-size:17px;color:var(--soft);margin:18px 0 0;max-width:60ch}
+.steps{display:grid;gap:10px;margin-top:20px}
+.step{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.step b{color:var(--ice);font-size:14px;padding-top:2px}
+.step p{margin:0;color:var(--soft);font-size:15px}
+.panel{border-radius:24px;background:rgba(255,255,255,.06);border:1px solid var(--line);padding:22px}
+.panel h3{font-size:17px;margin-bottom:16px}
+.bar{margin-bottom:16px}
+.bar p{display:flex;justify-content:space-between;gap:10px;margin:0 0 6px;font-size:14px;color:var(--soft)}
+.bar p b{color:#fff}
+.track{height:12px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.fill{height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#5fb8f5,#dff3ff);transition:width 1.6s cubic-bezier(.2,.8,.2,1) .3s}
+.in .fill{width:var(--w)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.big div{border-radius:18px;background:rgba(255,255,255,.06);padding:14px}
+.big b{font-size:28px;letter-spacing:-.03em;display:block}
+.big span{font-size:13px;color:var(--soft)}
+@media(max-width:900px){.exp{grid-template-columns:1fr}}
+@media(max-width:520px){.step{grid-template-columns:1fr;gap:4px}}
+</style>
+<section id="work" aria-labelledby="h-work">
+<div class="win rv">
+<p class="lbl">Experience</p>
+<h2 id="h-work">Yokohama-ATG</h2>
+<div class="meta"><span><b>Internship</b></span><span>Gujarat, India</span><span>May – Jun 2025</span></div>
+<div class="exp">
+<div>
+<p class="lede">The plant's manufacturing, inventory and consumption data sat across MES and Excel, and reporting depended on manual work. My job was to make that data useful for everyday operational decisions.</p>
+<div class="steps">
+<div class="step"><b>Diagnose</b><p>Ran exploratory data analysis on manufacturing, inventory and consumption data to pinpoint where operations were inefficient.</p></div>
+<div class="step"><b>Automate</b><p>Rebuilt repetitive reporting workflows with Python, SQL and Pandas, feeding Power BI.</p></div>
+<div class="step"><b>Make it visible</b><p>Built a centralised KPI dashboard that combines MES and Excel data to track inventory movement, production output and consumption trends.</p></div>
+</div>
+<ul class="chips"><li>Python</li><li>SQL</li><li>Pandas</li><li>Power BI</li><li>MES data</li><li>EDA</li></ul>
+</div>
+<div class="panel">
+<h3>Results</h3>
+<div class="bar"><p><span>Manual reporting errors</span><b>−98%</b></p><div class="track"><div class="fill" style="--w:98%"></div></div></div>
+<div class="bar"><p><span>Reporting efficiency</span><b>+25%</b></p><div class="track"><div class="fill" style="--w:25%"></div></div></div>
+<h3 style="margin-top:22px">Scope of the data</h3>
+<div class="big"><div><b data-n="30000" data-s="+">0</b><span>SKUs</span></div><div><b data-n="13">0</b><span>production processes</span></div></div>
+</div>
+</div>
+</div>
+<div class="grab rv d1"></div>
+</section>
+
+<!-- ============ PROJECTS ============ -->
+<style>
+.proj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.4vw,30px);margin-top:28px}
+.tilt{transform:rotateX(calc(var(--rx) + var(--ty,0deg))) rotateY(calc(var(--ry) + var(--tx,0deg)));transition:transform .25s ease-out;display:flex;flex-direction:column}
+.proj h3{font-size:clamp(24px,2.6vw,32px)}
+.when{color:var(--mute);font-size:14px;margin:6px 0 0}
+.tagl{font-size:17px;color:#fff;margin:14px 0 0}
+.pab{display:grid;gap:14px;margin-top:20px}
+.pab div{border-left:2px solid rgba(143,211,255,.45);padding-left:14px}
+.pab b{display:block;font-size:13px;color:var(--ice);margin-bottom:2px}
+.pab p{margin:0;color:var(--soft);font-size:15px}
+.links2{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.links2 .btn{min-height:44px;font-size:14px;padding:0 18px}
+.mock{margin-top:20px;border-radius:20px;background:rgba(8,12,18,.5);border:1px solid var(--line);padding:16px;transform:translateZ(30px)}
+.mock .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px}
+.mock .row:last-child{border:0}
+.sev{width:10px;height:10px;border-radius:50%}
+.tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;color:#111}
+.hi-r{background:#ff8a7a}.md-r{background:#ffd27a}.lo-r{background:#9fe0b4}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.kpis div{border-radius:14px;background:rgba(255,255,255,.06);padding:10px}
+.kpis b{display:block;font-size:15px;line-height:1.3}.kpis span{font-size:12px;color:var(--soft)}
+.lift{display:grid;gap:12px}.lift .bar{margin:0}
+.mtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mtags span{font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(143,211,255,.14);color:#e6f6ff}
+@media(max-width:900px){.proj{grid-template-columns:1fr}}
+</style>
+<section id="projects" aria-labelledby="h-proj">
+<p class="lbl rv">Projects</p>
+<h2 id="h-proj" class="rv">Two problems I took apart</h2>
+<div class="proj">
+<article class="win tilt rv d1">
+<h3>AuditAI</h3>
+<p class="when">AI invoice audit &amp; GST compliance platform · Personal project · Mar 2026</p>
+<p class="tagl">An AI auditor that catches billing errors before the payment goes out.</p>
+<div class="pab">
+<div><b>Problem</b><p>Checking invoices by hand is slow, and finance teams can't consistently catch overcharges, unauthorised charges, duplicate bills or GST issues.</p></div>
+<div><b>Approach</b><p>I started from how a finance team reviews a bill and turned each check into a business rule with its own risk level, from rate-card reconciliation to HSN/SAC and GST compliance.</p></div>
+<div><b>Solution</b><p>The tool reads PDF, scanned and image invoices, reconciles them against vendor rate cards, and attaches a recommended action to every finding, so the team knows exactly what to challenge with the vendor.</p></div>
+<div><b>Business value</b><p>A CFO dashboard tracks overcharge %, GST risk % and vendor-wise leakage, with downloadable audit reports to back spend decisions.</p></div>
+</div>
+<div class="mock" aria-label="Illustration of the kinds of findings AuditAI flags">
+<div class="kpis"><div><b>Overcharge %</b><span>by vendor</span></div><div><b>GST risk %</b><span>flagged lines</span></div><div><b>Leakage</b><span>vendor-wise</span></div></div>
+<div class="row"><i class="sev hi-r"></i><span>Rate above vendor rate card</span><span class="tag hi-r">High</span></div>
+<div class="row"><i class="sev hi-r"></i><span>Duplicate bill</span><span class="tag hi-r">High</span></div>
+<div class="row"><i class="sev md-r"></i><span>HSN/SAC or GST mismatch</span><span class="tag md-r">Medium</span></div>
+<div class="row"><i class="sev lo-r"></i><span>Unauthorised charge</span><span class="tag lo-r">Review</span></div>
+</div>
+<p class="note">Illustration of the finding types, not real audit data.</p>
+<div class="links2"><a class="btn pri" href="https://smart-audit-stream.lovable.app" target="_blank" rel="noopener">Open live app ↗</a><a class="btn" href="https://youtu.be/jRIEoGM-ipY" target="_blank" rel="noopener">Watch demo ↗</a></div>
+</article>
+<article class="win tilt rv d2">
+<h3>Zomato × Street Mania</h3>
+<p class="when">Product strategy concept · Personal project · Jan 2025</p>
+<p class="tagl">A plan to put India's street-food vendors on a national platform.</p>
+<div class="pab">
+<div><b>Problem</b><p>Street-food vendors face real barriers to going digital, being discovered, and reaching customers beyond their own neighbourhood.</p></div>
+<div><b>Approach</b><p>I treated it as a two-sided marketplace problem: customers who can't find street food on the app, and vendors for whom getting listed is a hurdle.</p></div>
+<div><b>Solution</b><p>Street Mania, a dedicated category with cultural branding to drive discovery, plus a vendor starter kit and onboarding initiatives that lower the barrier to entry.</p></div>
+<div><b>Metrics I'd track</b><div class="mtags"><span>Click-through rate</span><span>Conversion</span><span>Vendor retention</span><span>Delivery time</span></div></div>
+</div>
+<div class="mock">
+<div class="lift">
+<div class="bar"><p><span>Click-through rate</span><b>+20%</b></p><div class="track"><div class="fill" style="--w:20%"></div></div></div>
+<div class="bar"><p><span>Vendor adoption</span><b>+30%</b></p><div class="track"><div class="fill" style="--w:30%"></div></div></div>
+<div class="bar"><p><span>Order frequency</span><b>+25%</b></p><div class="track"><div class="fill" style="--w:25%"></div></div></div>
+</div>
+</div>
+<p class="note">Projected outcomes of the concept, not measured results.</p>
+<div class="links2"><a class="btn pri" href="https://drive.google.com/file/d/1gtil1Eqb8Mt9NqgLCaOlP9txBnasOV9S/view?usp=sharing" target="_blank" rel="noopener">Read the case study ↗</a></div>
+</article>
+</div>
+</section>
+
+<!-- ============ LEADERSHIP ============ -->
+<style>
+.art{display:block;width:100%;height:auto;max-height:460px;object-fit:cover;border-radius:24px;margin-bottom:clamp(20px,3vw,32px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.lead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nums div{border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);padding:16px}
+.nums div:first-child{grid-column:span 2;background:linear-gradient(135deg,rgba(143,211,255,.25),rgba(255,255,255,.06))}
+.nums b{display:block;font-size:clamp(28px,3.4vw,42px);letter-spacing:-.03em;line-height:1.1}
+.nums span{font-size:13px;color:var(--soft)}
+.minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,22px);margin-top:22px}
+.mini{padding:22px;border-radius:26px}
+.mini h3{font-size:18px}.mini p{color:var(--soft);font-size:15px;margin:8px 0 0}
+.mini .yr{color:var(--ice);font-weight:700;font-size:13px;margin:0 0 8px}
+@media(max-width:900px){.lead{grid-template-columns:1fr}.minis{grid-template-columns:1fr}}
+</style>
+<section id="lead" aria-labelledby="h-lead">
+<div class="win rv">
+<img class="art" src="alcheringa.jpg" style="max-height:none" alt="Alcheringa, IIT Guwahati: a night-time crowd in front of the main stage" loading="lazy" width="951" height="569">
+<p class="lbl">Leadership</p>
+<div class="lead">
+<div>
+<h2 id="h-lead">Sales &amp; Curation Head, Alcheringa</h2>
+<div class="meta"><span><b>IIT Guwahati's annual cultural festival</b></span><span>Apr 2024 – Mar 2025</span></div>
+<p class="lede">For a year I ran Alcheringa's sales and curation. In practice that meant a revenue target, a large field team across the region, and a lot of stakeholders to keep aligned.</p>
+<div class="steps">
+<div class="step"><b>Strategy</b><p>Used historical sales data to identify high-potential markets and focus acquisition on the 18–26 age group.</p></div>
+<div class="step"><b>Execution</b><p>Led executives across Northeast India, selling through outreach to colleges, clubs and cafés.</p></div>
+<div class="step"><b>Product</b><p>Spearheaded the Alcheringa Card Portal and Executive App, moving sales online and securing transactions with QR-based verification.</p></div>
+<div class="step"><b>Curation</b><p>Curated the festival's competitions and helped draw the festival's audience.</p></div>
+</div>
+</div>
+<div class="nums">
+<div><b data-n="10" data-p="₹" data-s=" lakh+">0</b><span>in sales generated</span></div>
+<div><b data-n="280" data-s="+">0</b><span>executives led</span></div>
+<div><b data-n="30" data-p="+" data-s="%">0</b><span>festival funding</span></div>
+<div><b data-n="80" data-s="+">0</b><span>competitions curated</span></div>
+<div><b data-n="150000" data-s="+">0</b><span>attendees</span></div>
+</div>
+</div>
+</div>
+<div class="grab rv d1"></div>
+<div class="minis">
+<div class="win mini rv d1"><p class="yr">2024</p><h3>Hospitality Head, Spirit</h3><p>Managed end-to-end hospitality and logistics for the artists performing at Spirit, IIT Guwahati.</p></div>
+<div class="win mini rv d2"><p class="yr">2024</p><h3>CRM Executive, Alcheringa</h3><p>Maintained corporate relationships and worked on securing sponsorship deals for the festival.</p></div>
+</div>
+</section>
+
+<!-- ============ SKILLS ============ -->
+<style>
+.orbit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,22px);margin-top:28px}
+.sk{padding:24px;border-radius:28px}
+.sk h3{font-size:20px;display:flex;align-items:center;gap:10px}
+.sk h3 i{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:rgba(143,211,255,.18);font-style:normal;font-size:15px;color:var(--ice)}
+.sk>p{color:var(--soft);font-size:15px;margin:10px 0 0}
+@media(max-width:700px){.orbit{grid-template-columns:1fr}}
+</style>
+<section id="skills" aria-labelledby="h-sk">
+<p class="lbl rv">Skills</p>
+<h2 id="h-sk" class="rv">The toolkit behind the work</h2>
+<div class="orbit" id="orbit"></div>
+</section>
+
+<!-- ============ EDUCATION ============ -->
+<style>
+.edu{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.edu p.c{color:var(--soft);margin:8px 0 0;font-size:15px}
+.edu p.c b{color:#fff}
+.ach{display:grid;gap:10px}
+.ac{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.ac b{font-size:clamp(20px,2.2vw,26px);letter-spacing:-.02em}
+.ac small{color:var(--ice);font-weight:700;font-size:13px}
+.ac span{grid-column:1/-1;color:var(--soft);font-size:14px}
+@media(max-width:900px){.edu{grid-template-columns:1fr}}
+</style>
+<section id="edu" aria-labelledby="h-edu">
+<div class="win rv">
+<img class="art" src="iitg.jpg" alt="IIT Guwahati campus at sunset, with hills and a lake" loading="lazy" width="1145" height="567">
+<p class="lbl">Education</p>
+<div class="edu">
+<div>
+<h2 id="h-edu">Indian Institute of Technology Guwahati</h2>
+<div class="meta"><span><b>B.Tech, Chemical Science and Technology</b></span><span>Jul 2022 – Jun 2026</span></div>
+<p class="lede">Alongside core engineering, I took courses in computing, machine learning and mathematics, which shape how I approach data and structured problem-solving.</p>
+<p class="c" style="margin-top:18px"><b>Computer science:</b> Introduction to Computing, Computing Laboratory, Pattern Recognition and Machine Learning</p>
+<p class="c"><b>Mathematics:</b> Real Analysis, Linear Algebra, Calculus, Ordinary and Partial Differential Equations</p>
+</div>
+<div class="ach" id="ach"></div>
+</div>
+</div>
+<div class="grab rv d1"></div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<style>
+#contact{padding-bottom:140px}
+.ct{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(22px,4vw,50px);align-items:center}
+.ct .pic{aspect-ratio:1}
+.ct h2{font-size:clamp(36px,5vw,64px)}
+.ct h2 em{font:italic 500 1em "Cormorant Garamond",serif}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:26px}
+.lk{display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.lk small{color:var(--mute);font-size:13px}
+.lk a,.lk span{font-weight:700;overflow-wrap:anywhere;text-decoration:none}
+.lk a:hover{text-decoration:underline}
+.cp{align-self:flex-start;margin-top:6px;font:600 13px Manrope,sans-serif;color:#fff;background:rgba(255,255,255,.12);border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:36px;text-decoration:none}
+.cp:hover{background:rgba(255,255,255,.22)}
+.cp:focus-visible{outline:2px solid var(--ice)}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:30px}
+@media(max-width:900px){.ct{grid-template-columns:1fr}.ct .pic{max-width:300px}}
+@media(max-width:560px){.links{grid-template-columns:1fr}}
+</style>
+<section id="contact" aria-labelledby="h-c">
+<div class="win rv">
+<div class="ct">
+<figure class="pic"><img src="lake.jpg" alt="Rudresh pointing at the camera beside a frozen lake" loading="lazy"></figure>
+<div>
+<p class="lbl">Contact</p>
+<h2 id="h-c">Got a problem worth <em>solving?</em></h2>
+<p class="sub">I'm open to roles in product, strategy, analytics and program management. Email or LinkedIn reach me fastest.</p>
+<div class="links">
+<div class="lk"><small>Email</small><a href="mailto:rudradaruwale@gmail.com">rudradaruwale@gmail.com</a><button class="cp" type="button" data-c="rudradaruwale@gmail.com">Copy</button></div>
+<div class="lk"><small>Phone</small><a href="tel:+919970092047">+91 99700 92047</a><button class="cp" type="button" data-c="+91 9970092047">Copy</button></div>
+<div class="lk"><small>LinkedIn</small><a href="https://www.linkedin.com/in/rudresh-daruwale-ba4636283/" target="_blank" rel="noopener">in/rudresh-daruwale</a><a class="cp" href="https://www.linkedin.com/in/rudresh-daruwale-ba4636283/" target="_blank" rel="noopener">Open profile ↗</a></div>
+<div class="lk"><small>IIT Guwahati alumni email</small><a href="mailto:s.daruwale@alumni.iitg.ac.in">s.daruwale@alumni.iitg.ac.in</a><button class="cp" type="button" data-c="s.daruwale@alumni.iitg.ac.in">Copy</button></div>
+</div>
+</div>
+</div>
+</div>
+<div class="grab rv d1"></div>
+<footer>© 2026 Rudresh Daruwale</footer>
+</section>
+
+</main>
+
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE=matchMedia('(pointer:fine)').matches;
+const root=document.documentElement;
+let W=innerWidth,H=innerHeight,isOpen=false;
+const M={x:W/2,y:H/2,lx:W/2,ly:H/2,vx:0,vy:0,down:false,inWin:false};
+
+/* ---------- content ---------- */
+$('#orbit').innerHTML=[
+ ['◎','Product management','How I decide what to build and in what order.',['User journey mapping','A/B testing','RICE prioritisation','Funnel analysis']],
+ ['◇','Business analysis','How I get from a symptom to its cause.',['Root cause analysis','Requirement analysis','Stakeholder management','Competitor analysis']],
+ ['▤','Data analysis','How I work through the numbers.',['SQL','Python','Pandas','Exploratory data analysis']],
+ ['◔','Data visualisation','How I make the numbers readable for others.',['Power BI','Microsoft Excel','Matplotlib','Seaborn']]
+].map(([ic,h,p,l],i)=>`<div class="win sk tilt rv d${i%3+1}"><h3><i>${ic}</i>${h}</h3><p>${p}</p><ul class="chips">${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+$('#ach').innerHTML=[
+ ['Category AIR 3,153','JEE Advanced','2022','among about 200,000 candidates'],
+ ['Category AIR 8,247','JEE Main','2022','among about 1.2 million candidates'],
+ ['97.36 percentile','MHT CET','2022','among 467,379 candidates'],
+ ['1st rank in college','Maharashtra HSC Board','2022','top of my college in the board exams'],
+ ['"A" Certificate','National Cadet Corps','2019','completed the NCC A Certificate course']
+].map(([b,t,y,s],i)=>`<div class="ac rv d${i%3+1}"><b>${b}</b><small>${y}</small><span><strong style="color:#fff;font-weight:600">${t}</strong> · ${s}</span></div>`).join('');
+
+/* ---------- copy buttons ---------- */
+$$('.cp[data-c]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.c);b.textContent='Copied'}catch(e){b.textContent='Select the text to copy'}setTimeout(()=>b.textContent='Copy',1800)}));
+
+/* ---------- reveal + counters ---------- */
+const fmt=n=>n>=1000?n.toLocaleString('en-US'):String(n);
+function count(el){const n=+el.dataset.n,p=el.dataset.p||'',s=el.dataset.s||'';if(RM){el.textContent=p+fmt(n)+s;return}const t0=performance.now(),d=1600;const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,4);el.textContent=p+fmt(Math.round(n*e))+s;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&isOpen){e.target.classList.add('in');e.target.querySelectorAll('[data-n]').forEach(count);if(e.target.matches('[data-n]'))count(e.target);io.unobserve(e.target)}}),{threshold:.12});
+function watch(){$$('.rv').forEach(el=>io.observe(el))}
+
+/* ---------- active nav ---------- */
+const navIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.s===e.target.id))}}),{rootMargin:'-45% 0px -50% 0px'});
+$$('main section[id]').forEach(s=>navIO.observe(s));
+
+/* ---------- cursor ---------- */
+const dot=$('#dot'),ring=$('#ring'),rl=$('#rl');let rx=W/2,ry=H/2;
+if(FINE&&!RM)root.classList.add('cc');else root.classList.add('nocur');
+addEventListener('pointermove',e=>{M.x=e.clientX;M.y=e.clientY;
+ const w=e.target.closest&&e.target.closest('.win');
+ if(w){const r=w.getBoundingClientRect();w.style.setProperty('--mx',(e.clientX-r.left)+'px');w.style.setProperty('--my',(e.clientY-r.top)+'px')}
+ const t=e.target.closest&&e.target.closest('.tilt');
+ $$('.tilt').forEach(x=>{if(x!==t){x.style.setProperty('--tx','0deg');x.style.setProperty('--ty','0deg')}});
+ if(t&&!RM){const r=t.getBoundingClientRect();t.style.setProperty('--tx',((e.clientX-r.left)/r.width-.5)*8+'deg');t.style.setProperty('--ty',-((e.clientY-r.top)/r.height-.5)*8+'deg')}
+ ring.classList.toggle('hov',!!(e.target.closest&&e.target.closest('a,button')));
+},{passive:true});
+
+/* ---------- portfolio open ---------- */
+function openPortfolio(){if(isOpen)return;isOpen=true;root.classList.remove('locked');root.classList.add('open');$('#skip').classList.add('gone');ring.classList.remove('silk','grab');rl.textContent='';watch();startPond()}
+
+/* =========================================================
+   SILK CLOTH
+   ========================================================= */
+const cv=$('#silk');let silkOn=true,torn=false;
+let gl=null;try{gl=RM?null:cv.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:true})}catch(e){}
+let pts=[],cons=[],Hc=[],Vc=[],cols=0,rows=0,sp=0,grabbed=null,gOff={x:0,y:0},gStart=0,gravity=0,tf=0,idx=0,dirty=true,vbuf,ibuf,tex,prog,vdata,F=900;
+
+function fallback(){silkOn=false;cv.style.display='none';const fb=$('#silkfb');fb.style.display='block';
+ const go=()=>{fb.classList.add('torn');openPortfolio();setTimeout(()=>fb.remove(),1300)};
+ fb.addEventListener('click',go);$('#skip').onclick=go;}
+
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
+function drawTex(){
+ const dpr=Math.min(devicePixelRatio||1,2),tw=Math.min(2048,Math.round(W*dpr)),th=Math.round(tw*H/W);
+ const c=document.createElement('canvas');c.width=tw;c.height=th;const x=c.getContext('2d');const k=tw/W;
+ let g=x.createLinearGradient(0,0,tw,th);g.addColorStop(0,'#f6ede2');g.addColorStop(.35,'#ead8c5');g.addColorStop(.55,'#f8f1e8');g.addColorStop(.8,'#e2cdb6');g.addColorStop(1,'#efe1d0');x.fillStyle=g;x.fillRect(0,0,tw,th);
+ for(let i=0;i<7;i++){const a=Math.random()*tw;const lg=x.createLinearGradient(a-tw*.2,0,a+tw*.2,th);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.5,`rgba(255,255,255,${.12+Math.random()*.18})`);lg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=lg;x.fillRect(0,0,tw,th)}
+ x.globalAlpha=.05;x.strokeStyle='#6b4f3a';x.lineWidth=1;for(let y=0;y<th;y+=3*k){x.beginPath();x.moveTo(0,y);x.lineTo(tw,y+Math.random()*2);x.stroke()}x.globalAlpha=1;
+ const cx=tw/2,cy=th/2,S=Math.min(tw*.17,th*.26);
+ x.textAlign='center';x.textBaseline='middle';x.fillStyle='#3b2a22';
+ x.font=`italic 500 ${S*.36}px "Cormorant Garamond", serif`;x.fillText('Hi, myself',cx,cy-S*.78);
+ x.font=`600 ${S}px "Cormorant Garamond", serif`;x.fillText('Rudresh',cx,cy);
+ x.fillStyle='#5a4335';x.font=`500 ${Math.max(14*k,S*.17)}px Manrope, sans-serif`;x.fillText('welcome to my portfolio',cx,cy+S*.72);
+ x.strokeStyle='rgba(59,42,34,.35)';x.lineWidth=1.2*k;x.setLineDash([5*k,5*k]);x.strokeRect(22*k,22*k,tw-44*k,th-44*k);x.setLineDash([]);
+ x.fillStyle='rgba(59,42,34,.62)';x.font=`600 ${14*k}px Manrope, sans-serif`;
+ x.fillText(FINE?'Hold and drag the silk down to the bottom to tear it open  ↓':'Drag the silk down to the bottom to tear it open  ↓',cx,th-60*k);
+ gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+}
+function build(){
+ cols=W<700?24:42;sp=W/cols;rows=Math.max(8,Math.round(H/sp));const spy=H/rows;
+ pts=[];cons=[];Hc=[];Vc=[];
+ for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){const x=i*sp,y=j*spy;pts.push({i,j,x,y,z:0,px:x,py:y,pz:0,pin:i===0||j===0||i===cols||j===rows,side:0})}
+ const P=(i,j)=>pts[j*(cols+1)+i],mk=(a,b,l)=>{const c={a,b,l,on:true};cons.push(c);return c};
+ for(let j=0;j<=rows;j++){Hc[j]=[];for(let i=0;i<cols;i++)Hc[j][i]=mk(P(i,j),P(i+1,j),sp)}
+ for(let j=0;j<rows;j++){Vc[j]=[];for(let i=0;i<=cols;i++)Vc[j][i]=mk(P(i,j),P(i,j+1),spy)}
+ vdata=new Float32Array(pts.length*7);dirty=true;
+}
+function initSilk(){
+ if(!gl){fallback();return}
+ const vs=`attribute vec2 aP;attribute vec2 aU;attribute vec3 aN;varying vec2 vU;varying vec3 vN;void main(){vU=aU;vN=aN;gl_Position=vec4(aP,0.,1.);}`;
+ const fs=`precision mediump float;uniform sampler2D uT;varying vec2 vU;varying vec3 vN;
+ void main(){vec3 n=normalize(vN);if(n.z<0.)n=-n;vec3 L=normalize(vec3(-.45,-.55,.7));
+ float sh=clamp(1.+(dot(n,L)-L.z)*1.5,.62,1.25);vec3 R=reflect(-L,n);float rz=max(R.z,0.);
+ float sp=pow(rz,34.);float sn=max(pow(rz,6.)-.118,0.)*.55;
+ vec4 t=texture2D(uT,vU);vec3 c=t.rgb*sh+vec3(1.,.97,.92)*(sp*.75+sn);
+ gl_FragColor=vec4(c,1.);}`;
+ prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
+ if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){fallback();return}
+ gl.useProgram(prog);vbuf=gl.createBuffer();ibuf=gl.createBuffer();tex=gl.createTexture();
+ const st=28;gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);
+ [['aP',2,0],['aU',2,8],['aN',3,16]].forEach(([n,s,o])=>{const l=gl.getAttribLocation(prog,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,st,o)});
+ size();build();
+ document.fonts.load('600 80px "Cormorant Garamond"').then(()=>document.fonts.load('italic 500 40px "Cormorant Garamond"')).then(()=>document.fonts.load('500 20px Manrope')).catch(()=>{}).finally(()=>{if(silkOn)drawTex()});
+ drawTex();
+ cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',e=>{if(grabbed){M.x=e.clientX;M.y=e.clientY}});
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('pointerenter',()=>{if(!torn){ring.classList.add('silk');rl.textContent='pull'}});
+ cv.addEventListener('pointerleave',()=>{ring.classList.remove('silk');rl.textContent=''});
+ $('#skip').onclick=()=>tear(W/2,true);
+ addEventListener('keydown',e=>{if(silkOn&&!torn&&(e.key==='Enter'||e.key===' ')&&document.activeElement!==$('#skip')){e.preventDefault();tear(W/2,true)}});
+}
+function size(){const dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);gl&&gl.viewport(0,0,cv.width,cv.height)}
+function down(e){if(torn)return;cv.setPointerCapture(e.pointerId);M.x=e.clientX;M.y=e.clientY;let best=null,bd=1e9;
+ for(const p of pts){if(p.pin)continue;const d=(p.x-M.x)**2+(p.y-M.y)**2;if(d<bd){bd=d;best=p}}
+ grabbed=best;gOff={x:best.x-M.x,y:best.y-M.y};gStart=M.y;ring.classList.add('grab');rl.textContent='';}
+function up(){grabbed=null;ring.classList.remove('grab');if(!torn&&ring.classList.contains('silk'))rl.textContent='pull'}
+
+function tear(gx,auto){
+ if(torn)return;torn=true;cv.style.pointerEvents="none";grabbed=null;ring.classList.remove('silk','grab');rl.textContent='';
+ let c=Math.max(2,Math.min(cols-3,Math.round(gx/sp)));const cut=[];
+ for(let j=0;j<=rows;j++){cut[j]=c;if(Math.random()<.5)c+=Math.random()<.5?-1:1;c=Math.max(1,Math.min(cols-2,c))}
+ for(const p of pts)p.side=p.i<=cut[p.j]?-1:1;
+ for(const k of cons)if(k.a.side!==k.b.side)k.on=false;dirty=true;
+ for(const p of pts){if(p.j>0)p.pin=false;const near=Math.max(0,1-Math.abs(p.i-cut[p.j])/(cols*.55));
+  p.px=p.x-p.side*(3+11*near)*(.6+Math.random()*.4);p.pz=p.z-(auto?3:8)*near;p.py=p.y+(auto?0:2)*near}
+ gravity=.5;tf=0;
+}
+
+function stepSilk(t){
+ const damp=torn?.985:.955;
+ if(torn){tf++;if(tf===26)openPortfolio();if(tf===40)for(const p of pts)p.pin=false;if(tf===95)cv.style.opacity=0;if(tf===150){silkOn=false;cv.remove()}}
+ const mvx=M.x-M.lx,mvy=M.y-M.ly;const R=sp*4.5;
+ for(const p of pts){if(p.pin)continue;
+  const vx=(p.x-p.px)*damp,vy=(p.y-p.py)*damp,vz=(p.z-p.pz)*damp;p.px=p.x;p.py=p.y;p.pz=p.z;
+  p.x+=vx;p.y+=vy+gravity;p.z+=vz-(torn?0:p.z*.012)+(torn?0:Math.sin(t*.0012+p.x*.011+p.y*.007)*.05);
+  if(!torn&&FINE&&!grabbed){const dx=p.x-M.x,dy=p.y-M.y,d=Math.sqrt(dx*dx+dy*dy);if(d<R){const f=(1-d/R)**2;p.x+=mvx*f*.18;p.y+=mvy*f*.18;p.z+=(26*f-p.z)*.03*f}}
+ }
+ if(grabbed){grabbed.x=M.x+gOff.x;grabbed.y=Math.min(H*1.05,M.y+gOff.y);grabbed.z+=(70-grabbed.z)*.2;
+  const dy=M.y-gStart;if((M.y>H*.8&&dy>H*.18)||dy>H*.5)tear(grabbed.x,false)}
+ for(let it=0;it<5;it++)for(const k of cons){if(!k.on)continue;const a=k.a,b=k.b;
+  const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,d=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-4,df=(d-k.l)/d*.5;
+  const ox=dx*df,oy=dy*df,oz=dz*df;
+  if(!a.pin&&a!==grabbed){a.x+=ox;a.y+=oy;a.z+=oz}if(!b.pin&&b!==grabbed){b.x-=ox;b.y-=oy;b.z-=oz}}
+ M.lx=M.x;M.ly=M.y;
+}
+function renderSilk(){
+ const cx=W/2,cy=H/2,n=cols+1,P=(i,j)=>pts[Math.max(0,Math.min(rows,j))*n+Math.max(0,Math.min(cols,i))];
+ for(let k=0;k<pts.length;k++){const p=pts[k];const z=Math.min(p.z,F*.7),s=F/(F-z);
+  const sx=cx+(p.x-cx)*s,sy=cy+(p.y-cy)*s;const o=k*7;
+  vdata[o]=sx/W*2-1;vdata[o+1]=1-sy/H*2;vdata[o+2]=p.i/cols;vdata[o+3]=p.j/rows;
+  const l=P(p.i-1,p.j),r=P(p.i+1,p.j),u=P(p.i,p.j-1),d=P(p.i,p.j+1);
+  const tx=r.x-l.x,ty=r.y-l.y,tz=r.z-l.z,bx=d.x-u.x,by=d.y-u.y,bz=d.z-u.z;
+  let nx=ty*bz-tz*by,ny=tz*bx-tx*bz,nz=tx*by-ty*bx;const m=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
+  vdata[o+4]=nx/m;vdata[o+5]=ny/m;vdata[o+6]=nz/m}
+ gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);gl.bufferData(gl.ARRAY_BUFFER,vdata,gl.DYNAMIC_DRAW);
+ if(dirty){const ix=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+   if(!(Hc[j][i].on&&Hc[j+1][i].on&&Vc[j][i].on&&Vc[j][i+1].on))continue;
+   const a=j*n+i,b=a+1,c=a+n,d=c+1;ix.push(a,b,c,b,d,c)}
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibuf);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);idx=ix.length;dirty=false}
+ gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindTexture(gl.TEXTURE_2D,tex);
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibuf);gl.drawElements(gl.TRIANGLES,idx,gl.UNSIGNED_SHORT,0);
+}
+
+/* =========================================================
+   POND RIPPLES (WebGL2 over the mountain photo)
+   ========================================================= */
+const pc=$('#pond');let g2=null,pp,ht,et,gw=0,gh=0,cur,prv,pondOn=false,envReady=false,lastDrop=0,uLoc={};
+function startPond(){if(pondOn||RM)return;try{g2=pc.getContext('webgl2',{alpha:false,antialias:false})}catch(e){}if(!g2)return;
+ const vs=`#version 300 es
+ in vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}`;
+ const fs=`#version 300 es
+ precision highp float;uniform sampler2D uH,uE;uniform vec2 uTx,uC,uO;in vec2 v;out vec4 o;
+ void main(){float l=texture(uH,v-vec2(uTx.x,0)).r,r=texture(uH,v+vec2(uTx.x,0)).r,d=texture(uH,v-vec2(0,uTx.y)).r,u=texture(uH,v+vec2(0,uTx.y)).r;
+ vec2 g=vec2(r-l,u-d);vec3 n=normalize(vec3(-g*5.,1.));
+ vec2 uv=(v-.5)*uC+.5+uO+g*.035;vec3 c=texture(uE,uv).rgb;
+ vec3 L=normalize(vec3(-.4,.6,.7));float s=pow(max(dot(reflect(-L,n),vec3(0,0,1)),0.),70.);
+ c*=1.+dot(n.xy,vec2(-.4,.6))*.9;c+=s*vec3(.8,.92,1.)*1.1;
+ float vg=smoothstep(1.05,.25,length((v-.5)*vec2(1.2,1.)));c*=mix(.5,1.,vg);
+ c=mix(c,c*vec3(.82,.94,1.12),.45);o=vec4(c,1);}`;
+ const s=(t,src)=>{const o=g2.createShader(t);g2.shaderSource(o,src);g2.compileShader(o);return o};
+ pp=g2.createProgram();g2.attachShader(pp,s(g2.VERTEX_SHADER,vs));g2.attachShader(pp,s(g2.FRAGMENT_SHADER,fs));g2.linkProgram(pp);
+ if(!g2.getProgramParameter(pp,g2.LINK_STATUS)){g2=null;return}
+ g2.useProgram(pp);const b=g2.createBuffer();g2.bindBuffer(g2.ARRAY_BUFFER,b);g2.bufferData(g2.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g2.STATIC_DRAW);
+ const lp=g2.getAttribLocation(pp,'p');g2.enableVertexAttribArray(lp);g2.vertexAttribPointer(lp,2,g2.FLOAT,false,0,0);
+ ['uH','uE','uTx','uC','uO'].forEach(k=>uLoc[k]=g2.getUniformLocation(pp,k));
+ g2.uniform1i(uLoc.uH,0);g2.uniform1i(uLoc.uE,1);
+ ht=g2.createTexture();et=g2.createTexture();
+ const img=new Image();img.onload=()=>{g2.activeTexture(g2.TEXTURE1);g2.bindTexture(g2.TEXTURE_2D,et);g2.pixelStorei(g2.UNPACK_FLIP_Y_WEBGL,true);
+  g2.texImage2D(g2.TEXTURE_2D,0,g2.RGBA,g2.RGBA,g2.UNSIGNED_BYTE,img);g2.pixelStorei(g2.UNPACK_FLIP_Y_WEBGL,false);
+  [g2.TEXTURE_WRAP_S,g2.TEXTURE_WRAP_T].forEach(w=>g2.texParameteri(g2.TEXTURE_2D,w,g2.MIRRORED_REPEAT));g2.texParameteri(g2.TEXTURE_2D,g2.TEXTURE_MIN_FILTER,g2.LINEAR);
+  envReady=true;pc.style.opacity=1};img.src='env.jpg';
+ pc.style.opacity=0;pc.style.transition='opacity 1.2s';
+ pondSize();pondOn=true;
+ addEventListener('pointerdown',e=>{if(!silkOn||torn)drop(e.clientX,e.clientY,5,-2.6)});
+}
+function pondSize(){if(!g2)return;const dpr=Math.min(devicePixelRatio||1,1.5);pc.width=Math.round(W*dpr);pc.height=Math.round(H*dpr);g2.viewport(0,0,pc.width,pc.height);
+ gw=W<700?128:220;gh=Math.max(8,Math.round(gw*H/W));cur=new Float32Array(gw*gh);prv=new Float32Array(gw*gh);
+ g2.activeTexture(g2.TEXTURE0);g2.bindTexture(g2.TEXTURE_2D,ht);g2.texParameteri(g2.TEXTURE_2D,g2.TEXTURE_MIN_FILTER,g2.LINEAR);g2.texParameteri(g2.TEXTURE_2D,g2.TEXTURE_MAG_FILTER,g2.LINEAR);
+ [g2.TEXTURE_WRAP_S,g2.TEXTURE_WRAP_T].forEach(w=>g2.texParameteri(g2.TEXTURE_2D,w,g2.CLAMP_TO_EDGE));
+ g2.uniform2f(uLoc.uTx,1/gw,1/gh);
+ const ia=1440/930,sa=W/H;g2.uniform2f(uLoc.uC,sa>ia?1:sa/ia,sa>ia?ia/sa:1);}
+function drop(x,y,r,a){if(!cur)return;const gx=x/W*gw,gy=(1-y/H)*gh;
+ for(let j=Math.max(1,Math.floor(gy-r));j<Math.min(gh-1,Math.ceil(gy+r));j++)for(let i=Math.max(1,Math.floor(gx-r));i<Math.min(gw-1,Math.ceil(gx+r));i++){
+  const d=Math.hypot(i-gx,j-gy);if(d<r)cur[j*gw+i]+=a*(Math.cos(d/r*Math.PI)+1)*.5}}
+let pmx=-1,pmy=-1;
+function stepPond(t){
+ if(pmx>=0){const dx=M.x-pmx,dy=M.y-pmy,dist=Math.hypot(dx,dy);if(dist>1){const n=Math.min(8,Math.ceil(dist/14));for(let k=1;k<=n;k++)drop(pmx+dx*k/n,pmy+dy*k/n,2.4,-.22*Math.min(1,dist/30))}}
+ pmx=M.x;pmy=M.y;
+ if(t-lastDrop>1700){lastDrop=t;drop(Math.random()*W,Math.random()*H,2.5,-.9)}
+ for(let s=0;s<2;s++){for(let j=1;j<gh-1;j++){const o=j*gw;for(let i=1;i<gw-1;i++){const k=o+i;prv[k]=((cur[k-1]+cur[k+1]+cur[k-gw]+cur[k+gw])*.5-prv[k])*.986}}const tmp=cur;cur=prv;prv=tmp}
+ g2.activeTexture(g2.TEXTURE0);g2.bindTexture(g2.TEXTURE_2D,ht);g2.texImage2D(g2.TEXTURE_2D,0,g2.R16F,gw,gh,0,g2.RED,g2.FLOAT,cur);
+ g2.uniform2f(uLoc.uO,(M.x/W-.5)*.012,-(scrollY/Math.max(1,document.body.scrollHeight-H))*.05+(M.y/H-.5)*.01);
+ g2.drawArrays(g2.TRIANGLES,0,3);
+}
+
+/* ---------- main loop ---------- */
+let trx=0,try_=0;
+function loop(t){
+ if(silkOn&&gl){stepSilk(t);renderSilk()}
+ if(pondOn&&g2&&envReady)stepPond(t);
+ if(isOpen&&!RM){trx+=((M.y/H-.5)*-3-trx)*.06;try_+=((M.x/W-.5)*4-try_)*.06;root.style.setProperty('--rx',trx.toFixed(3)+'deg');root.style.setProperty('--ry',try_.toFixed(3)+'deg')}
+ rx+=(M.x-rx)*.18;ry+=(M.y-ry)*.18;dot.style.transform=`translate(${M.x}px,${M.y}px)`;ring.style.transform=`translate(${rx}px,${ry}px)`;
+ requestAnimationFrame(loop)}
+
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{W=innerWidth;H=innerHeight;if(silkOn&&gl&&!torn){size();build();drawTex()}if(pondOn)pondSize()},150)});
+
+if(RM){fallback()}else initSilk();
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
